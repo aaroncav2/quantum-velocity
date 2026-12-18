@@ -6,7 +6,6 @@
 <title>Quantum Velocity: Gravity Breach</title>
 <style>
   :root {
-    --admob-banner-h: 0px;
     --cyan: #22e6ff;
     --violet: #a855f7;
     --emerald: #10f5a0;
@@ -555,7 +554,7 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) calc(max(10px, env(safe-area-inset-bottom)) + var(--admob-banner-h)) max(10px, env(safe-area-inset-left));
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
   }
   #hud.hidden {
     display: none;
@@ -1049,7 +1048,7 @@
       justify-self: stretch;
     }
     #hud {
-      padding: max(8px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) calc(max(8px, env(safe-area-inset-bottom)) + var(--admob-banner-h)) max(6px, env(safe-area-inset-left));
+      padding: max(8px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left));
     }
     .hud-bottom {
       display: flex;
@@ -5301,6 +5300,7 @@
     modalActions.appendChild(menuBtn);
 
     modalScreen.classList.remove('hidden');
+    setTimeout(() => { maybeShowInterstitial(); }, 450);
   }
 
   function returnToMenu() {
@@ -5815,28 +5815,62 @@
   }
 
 
-  // Bottom-only AdMob Banner Bridge (auto-activates in Capacitor Android build)
+  // Interstitial-only AdMob Bridge (auto-activates in Capacitor Android build; no banner ads)
   window.QV_ADMOB_CONFIG = {
-    appId: 'REPLACE_WITH_ADMOB_APP_ID',
-    bannerId: 'REPLACE_WITH_ADMOB_BANNER_ID'
+    appId: 'ca-app-pub-3803404376404349~1056260788',
+    interstitialId: 'ca-app-pub-3803404376404349/2784275425'
   };
-  async function initBottomAdMobBanner() {
+  let _admobReady = false;
+  let _interstitialLoaded = false;
+  let _lastInterstitialAt = 0;
+
+  async function preloadInterstitial() {
     try {
-      const cap = window.Capacitor;
-      const AdMob = cap && cap.Plugins && cap.Plugins.AdMob;
-      if (!AdMob || !window.QV_ADMOB_CONFIG.bannerId || window.QV_ADMOB_CONFIG.bannerId.startsWith('REPLACE_')) return;
+      const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      const adId = window.QV_ADMOB_CONFIG.interstitialId;
+      if (!AdMob || !_admobReady || !adId || adId.startsWith('REPLACE_')) return;
+      await AdMob.prepareInterstitial({ adId, isTesting: false });
+      _interstitialLoaded = true;
+    } catch (_) {
+      _interstitialLoaded = false;
+    }
+  }
+
+  async function initAdMobInterstitials() {
+    try {
+      const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      const adId = window.QV_ADMOB_CONFIG.interstitialId;
+      if (!AdMob || !adId || adId.startsWith('REPLACE_')) return;
       await AdMob.initialize({ initializeForTesting: false });
-      document.documentElement.style.setProperty('--admob-banner-h', '56px');
-      await AdMob.showBanner({
-        adId: window.QV_ADMOB_CONFIG.bannerId,
-        adSize: 'ADAPTIVE_BANNER',
-        position: 'BOTTOM_CENTER',
-        margin: 0,
-        isTesting: false
-      });
+      _admobReady = true;
+      if (AdMob.addListener) {
+        AdMob.addListener('onInterstitialAdDismissed', () => {
+          _interstitialLoaded = false;
+          preloadInterstitial();
+        });
+      }
+      await preloadInterstitial();
     } catch (_) {}
   }
-  window.addEventListener('load', () => { initBottomAdMobBanner(); });
+
+  async function maybeShowInterstitial() {
+    try {
+      const AdMob = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob;
+      if (!AdMob || !_admobReady) return;
+      const now = Date.now();
+      if (now - _lastInterstitialAt < 45000) return; // 45s cooldown between interstitials
+      if (!_interstitialLoaded) await preloadInterstitial();
+      if (_interstitialLoaded) {
+        _lastInterstitialAt = now;
+        _interstitialLoaded = false;
+        AudioSys.stopAll();
+        await AdMob.showInterstitial();
+      }
+    } catch (_) {
+      _interstitialLoaded = false;
+    }
+  }
+  window.addEventListener('load', () => { initAdMobInterstitials(); });
 
   window.onload = () => {
     resizeCanvas();
