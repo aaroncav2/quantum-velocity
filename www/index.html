@@ -4541,7 +4541,9 @@
       const compW = Math.min(230, w * 0.62);
       const compH = 26;
       const compX = (w - compW) * 0.5;
-      const compY = 58;
+      const topHudEl = document.querySelector('.hud-top');
+      const hudBottom = topHudEl ? topHudEl.getBoundingClientRect().bottom : 58;
+      const compY = Math.max(58, Math.ceil(hudBottom + 12));
       ctx.fillStyle = 'rgba(6, 14, 30, 0.72)';
       ctx.strokeStyle = 'rgba(56, 242, 255, 0.45)';
       ctx.lineWidth = 1.2;
