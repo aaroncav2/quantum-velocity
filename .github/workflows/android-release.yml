@@ -35,15 +35,18 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Set minSdkVersion 24, target/compileSdkVersion 36, and auto-increment versionCode
+      - name: Set minSdkVersion 24, target/compileSdkVersion 36, and Version 3 versioning
         run: |
           sed -i 's/minSdkVersion = .*/minSdkVersion = 24/' android/variables.gradle
           sed -i 's/compileSdkVersion = .*/compileSdkVersion = 36/' android/variables.gradle
           sed -i 's/targetSdkVersion = .*/targetSdkVersion = 36/' android/variables.gradle
 
           VERSION_CODE=$((GITHUB_RUN_NUMBER + 1))
+          if [ "$VERSION_CODE" -lt 3 ]; then
+            VERSION_CODE=3
+          fi
           sed -i "s/versionCode 1/versionCode ${VERSION_CODE}/" android/app/build.gradle
-          sed -i "s/versionName \"1.0\"/versionName \"1.0.${VERSION_CODE}\"/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"3.0\"/g" android/app/build.gradle
           grep -E "versionCode|versionName" android/app/build.gradle
 
       - name: Generate Android App Icons from play/assets/icon-512.png
