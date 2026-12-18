@@ -1,0 +1,14 @@
+{
+  "appId": "com.aaroncav2.quantumvelocity",
+  "appName": "Quantum Velocity: Gravity Breach",
+  "webDir": "www",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#05070f"
+  },
+  "plugins": {
+    "AdMob": {
+      "appId": "ca-app-pub-3803404376404349~1056260788"
+    }
+  }
+}
