@@ -1220,23 +1220,30 @@
   #takeTurnoffBtn {
     position: fixed;
     left: 50%;
-    bottom: 98px;
+    bottom: calc(122px + env(safe-area-inset-bottom));
     transform: translateX(-50%);
     z-index: 26;
-    padding: 12px 24px;
+    padding: 10px 20px;
     border-radius: 999px;
     border: 2px solid #10f5a0;
     background: linear-gradient(135deg, rgba(6, 40, 52, 0.95), rgba(14, 82, 72, 0.96));
     color: #fef08a;
     font-weight: 900;
-    font-size: 0.9rem;
-    letter-spacing: 0.07em;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     cursor: pointer;
     pointer-events: auto;
     white-space: nowrap;
     animation: turnoffFlash 1.2s ease-in-out infinite;
     touch-action: manipulation;
+  }
+  @media (orientation: portrait) {
+    #takeTurnoffBtn {
+      bottom: calc(104px + env(safe-area-inset-bottom));
+      padding: 9px 18px;
+      font-size: 0.8rem;
+    }
   }
   #takeTurnoffBtn.hidden { display: none !important; }
   #bannerToast {
