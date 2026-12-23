@@ -1,7 +1,7 @@
 {
-  "name": "quantum-velocity",
-  "version": "1.0.0",
-  "description": "Quantum Velocity: Gravity Breach - 4 Realms, 28 Stages Sci-Fi Slipstream Racer",
+  "name": "photon-slipstream",
+  "version": "4.0.0",
+  "description": "Photon Slipstream: Gravity Breach - 4 Realms, 28 Stages Sci-Fi Slipstream Racer",
   "private": true,
   "scripts": {
     "check": "node scripts/check.js",

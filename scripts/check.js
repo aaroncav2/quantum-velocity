@@ -10,7 +10,8 @@ const requiredFiles = [
   'play/assets/screenshot-1-slipstream.png',
   'play/assets/screenshot-2-turret.png',
   'play/assets/screenshot-3-warps.png',
-  'play/assets/screenshot-4-realms.png'
+  'play/assets/screenshot-4-realms.png',
+  'play/assets/screenshot-5-menu.png'
 ];
 
 let failed = false;
